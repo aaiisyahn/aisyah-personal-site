@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { memo } from "react";
+import { GAYA_PRIORITAS } from "@/constants/todo";
 import type { Todo } from "@/types/todo";
+import { formatTanggal } from "@/utils/tanggal";
 
 function TodoItem({
   todo,
@@ -11,36 +13,7 @@ function TodoItem({
   saatDicentang: (id: number) => void;
   saatDihapus: (id: number) => void;
 }) {
-  const gayaPrioritas = {
-    rendah: {
-      label: "Low",
-      card: "bg-[#EDF6ED] border-[#D7EAD8]",
-      panel: "bg-[#22C55E]",
-      badge: "bg-[#DCFCE7] text-[#166534]",
-    },
-    sedang: {
-      label: "Medium",
-      card: "bg-[#FFF8E5] border-[#F3E8C5]",
-      panel: "bg-[#EAB308]",
-      badge: "bg-[#FEF3C7] text-[#854D0E]",
-    },
-    tinggi: {
-      label: "High",
-      card: "bg-[#FCEEEE] border-[#F2D8D8]",
-      panel: "bg-[#EF4444]",
-      badge: "bg-[#FEE2E2] text-[#991B1B]",
-    },
-  };
-
-  const prioritas = gayaPrioritas[todo.prioritas];
-
-  const formatTanggal = (tanggal: string) => {
-    return new Date(`${tanggal}T00:00:00`).toLocaleDateString("id-ID", {
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-    });
-  };
+  const prioritas = GAYA_PRIORITAS[todo.prioritas];
 
   return (
     <li
