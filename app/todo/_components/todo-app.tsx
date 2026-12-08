@@ -6,12 +6,22 @@ import TodoForm from "./todo-form";
 import TodoList from "./todo-list";
 
 export default function TodoApp() {
-  const { todos, tambahTodo, ubahSelesai, hapusTodo } = useTodos();
+  const { todos, sedangMemuat, error, tambahTodo, ubahSelesai, hapusTodo } = useTodos();
 
   const jumlahBelumSelesai = useMemo(() => todos.filter((todo) => !todo.selesai).length, [todos]);
 
   const jumlahSelesai = useMemo(() => todos.filter((todo) => todo.selesai).length, [todos]);
+  if (sedangMemuat) {
+    return (
+      <p className="py-10 text-center text-sm text-[#827477]">Memuat daftar tugas dari server...</p>
+    );
+  }
 
+  if (error) {
+    return (
+      <p className="py-10 text-center text-sm text-red-600">Gagal memuat daftar tugas: {error}</p>
+    );
+  }
   return (
     <section className="space-y-5">
       <div className="grid grid-cols-2 gap-3">

@@ -9,13 +9,13 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { TODO_AWAL } from "@/data/todo";
-import { bacaTodo, simpanTodo } from "@/lib/todo-storage";
+import { bacaTodos } from "@/lib/todo-api";
 import type { PrioritasTodo, Todo } from "@/types/todo";
 
 type TodoContextValue = {
   todos: Todo[];
-  sudahMemuat: boolean;
+  sedangMemuat: boolean;
+  error: string | null;
   tambahTodo: (teks: string, prioritas: PrioritasTodo, tanggalDeadline: string) => void;
   ubahSelesai: (id: number) => void;
   hapusTodo: (id: number) => void;
@@ -25,28 +25,30 @@ const TodoContext = createContext<TodoContextValue | null>(null);
 
 export function TodoProvider({ children }: { children: ReactNode }) {
   const [todos, setTodos] = useState<Todo[]>([]);
-  const [sudahMemuat, setSudahMemuat] = useState(false);
+  const [sedangMemuat, setSedangMemuat] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const daftarTersimpan = bacaTodo();
-    // localStorage baru dapat dibaca setelah komponen berjalan di browser.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setTodos(
-      daftarTersimpan
-        ? daftarTersimpan.map((todo) => ({
+    async function muatTodos() {
+      try {
+        const daftarApi = await bacaTodos("nami");
+
+        setTodos(
+          daftarApi.map((todo) => ({
             ...todo,
-            prioritas: todo.prioritas ?? "sedang",
-            tanggalDeadline: todo.tanggalDeadline ?? "",
-          }))
-        : TODO_AWAL,
-    );
-    setSudahMemuat(true);
-  }, []);
+            prioritas: "sedang",
+            tanggalDeadline: "",
+          })),
+        );
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Gagal mengambil data Todo");
+      } finally {
+        setSedangMemuat(false);
+      }
+    }
 
-  useEffect(() => {
-    if (!sudahMemuat) return;
-    simpanTodo(todos);
-  }, [todos, sudahMemuat]);
+    void muatTodos();
+  }, []);
 
   const tambahTodo = useCallback(
     (teks: string, prioritas: PrioritasTodo, tanggalDeadline: string) => {
@@ -75,8 +77,15 @@ export function TodoProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ todos, sudahMemuat, tambahTodo, ubahSelesai, hapusTodo }),
-    [todos, sudahMemuat, tambahTodo, ubahSelesai, hapusTodo],
+    () => ({
+      todos,
+      sedangMemuat,
+      error,
+      tambahTodo,
+      ubahSelesai,
+      hapusTodo,
+    }),
+    [todos, sedangMemuat, error, tambahTodo, ubahSelesai, hapusTodo],
   );
 
   return <TodoContext.Provider value={value}>{children}</TodoContext.Provider>;
@@ -84,8 +93,10 @@ export function TodoProvider({ children }: { children: ReactNode }) {
 
 export function useTodos() {
   const context = useContext(TodoContext);
+
   if (context === null) {
     throw new Error("useTodos harus dipakai di dalam TodoProvider");
   }
+
   return context;
 }
