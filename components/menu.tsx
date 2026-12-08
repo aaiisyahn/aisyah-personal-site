@@ -8,7 +8,7 @@ import { useTodos } from "@/context/todo-context";
 export default function Menu() {
   const pathname = usePathname();
   const { daftar } = useFavorit();
-  const { todos, sudahMemuat } = useTodos();
+  const { todos, sedangMemuat } = useTodos();
 
   const jumlahBelumSelesai = todos.filter((todo) => !todo.selesai).length;
 
@@ -54,7 +54,7 @@ export default function Menu() {
         <span className="text-sm font-medium text-[#827477]">Favorit: {daftar.length}</span>
 
         <span className="text-sm font-medium text-[#827477]">
-          Todo belum selesai: {sudahMemuat ? jumlahBelumSelesai : "..."}
+          Todo belum selesai: {sedangMemuat ? "..." : jumlahBelumSelesai}
         </span>
       </div>
     </nav>
