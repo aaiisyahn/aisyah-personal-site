@@ -20,12 +20,20 @@ const gayaPrioritas = {
 
 export default function TodoDetail({ id }: { id: string }) {
   const router = useRouter();
-  const { todos, sudahMemuat } = useTodos();
+  const { todos, sedangMemuat, error } = useTodos();
 
   const todo = todos.find((item) => String(item.id) === id);
 
-  if (!sudahMemuat) {
-    return <p className="py-10 text-center text-sm text-[#827477]">Loading task...</p>;
+  if (sedangMemuat) {
+    return (
+      <p className="py-10 text-center text-sm text-[#827477]">Memuat detail tugas dari server...</p>
+    );
+  }
+
+  if (error) {
+    return (
+      <p className="py-10 text-center text-sm text-red-600">Gagal memuat detail tugas: {error}</p>
+    );
   }
 
   if (!todo) {

@@ -8,4 +8,10 @@ export type Todo = {
   tanggalDeadline: string;
 };
 
+export type TodoApi = {
+  id: number;
+  teks: string;
+  selesai: boolean;
+};
+
 export type FilterTodo = "semua" | "belum" | "selesai";
