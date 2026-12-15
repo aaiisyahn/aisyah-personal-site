@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { memo } from "react";
+import { memo, useState } from "react";
 import { GAYA_PRIORITAS } from "@/constants/todo";
 import type { Todo } from "@/types/todo";
 import { formatTanggal } from "@/utils/tanggal";
@@ -10,10 +10,26 @@ function TodoItem({
   saatDihapus,
 }: {
   todo: Todo;
-  saatDicentang: (id: number) => void;
-  saatDihapus: (id: number) => void;
+  saatDicentang: (id: number) => Promise<void>;
+  saatDihapus: (id: number) => Promise<void>;
 }) {
   const prioritas = GAYA_PRIORITAS[todo.prioritas];
+
+  const [error, setError] = useState<string | null>(null);
+  const [sedangDiproses, setSedangDiproses] = useState(false);
+
+  async function jalankanAksi(aksi: () => Promise<void>) {
+    setSedangDiproses(true);
+    setError(null);
+
+    try {
+      await aksi();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Terjadi kesalahan.");
+    } finally {
+      setSedangDiproses(false);
+    }
+  }
 
   return (
     <li
@@ -25,8 +41,9 @@ function TodoItem({
         <input
           type="checkbox"
           checked={todo.selesai}
-          onChange={() => saatDicentang(todo.id)}
-          className="size-4 shrink-0 cursor-pointer accent-[#BD8994]"
+          disabled={sedangDiproses}
+          onChange={() => void jalankanAksi(() => saatDicentang(todo.id))}
+          className="size-4 shrink-0 cursor-pointer accent-[#BD8994] disabled:cursor-not-allowed"
           aria-label={`Tandai ${todo.teks} sebagai selesai`}
         />
 
@@ -62,14 +79,21 @@ function TodoItem({
               </span>
             )}
           </div>
+
+          {error && (
+            <p role="alert" className="mt-2 text-xs text-red-600">
+              {error}
+            </p>
+          )}
         </div>
 
         <button
           type="button"
-          onClick={() => saatDihapus(todo.id)}
+          disabled={sedangDiproses}
+          onClick={() => void jalankanAksi(() => saatDihapus(todo.id))}
           aria-label={`Hapus tugas ${todo.teks}`}
           title="Hapus tugas"
-          className="shrink-0 rounded-lg p-2 text-[#A78D93] transition hover:bg-white/70 hover:text-[#A45F70]"
+          className="shrink-0 rounded-lg p-2 text-[#A78D93] transition hover:bg-white/70 hover:text-[#A45F70] disabled:cursor-not-allowed disabled:opacity-50"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
