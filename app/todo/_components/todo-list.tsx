@@ -8,8 +8,8 @@ function TodoList({
   saatDihapus,
 }: {
   todos: Todo[];
-  saatDicentang: (id: number) => void;
-  saatDihapus: (id: number) => void;
+  saatDicentang: (id: number) => Promise<void>;
+  saatDihapus: (id: number) => Promise<void>;
 }) {
   if (todos.length === 0) {
     return (

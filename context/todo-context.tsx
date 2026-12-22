@@ -9,16 +9,23 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { bacaTodos } from "@/lib/todo-api";
+import {
+  bacaTodos,
+  tambahTodo as tambahTodoApi,
+  editStatusTodo,
+  editTodo as editTodoApi,
+  deleteTodo as deleteTodoApi,
+} from "@/lib/todo-api";
 import type { PrioritasTodo, Todo } from "@/types/todo";
 
 type TodoContextValue = {
   todos: Todo[];
   sedangMemuat: boolean;
   error: string | null;
-  tambahTodo: (teks: string, prioritas: PrioritasTodo, tanggalDeadline: string) => void;
-  ubahSelesai: (id: number) => void;
-  hapusTodo: (id: number) => void;
+  tambahTodo: (teks: string, prioritas: PrioritasTodo, tanggalDeadline: string) => Promise<void>;
+  ubahSelesai: (id: number) => Promise<void>;
+  editTodo: (id: number, teks: string) => Promise<void>;
+  hapusTodo: (id: number) => Promise<void>;
 };
 
 const TodoContext = createContext<TodoContextValue | null>(null);
@@ -51,13 +58,13 @@ export function TodoProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const tambahTodo = useCallback(
-    (teks: string, prioritas: PrioritasTodo, tanggalDeadline: string) => {
+    async (teks: string, prioritas: PrioritasTodo, tanggalDeadline: string) => {
+      const todoBaru = await tambahTodoApi("nami", teks);
+
       setTodos((daftarLama) => [
         ...daftarLama,
         {
-          id: Date.now(),
-          teks,
-          selesai: false,
+          ...todoBaru,
           prioritas,
           tanggalDeadline,
         },
@@ -66,13 +73,42 @@ export function TodoProvider({ children }: { children: ReactNode }) {
     [],
   );
 
-  const ubahSelesai = useCallback((id: number) => {
-    setTodos((daftarLama) =>
-      daftarLama.map((todo) => (todo.id === id ? { ...todo, selesai: !todo.selesai } : todo)),
-    );
-  }, []);
+  const ubahSelesai = useCallback(
+    async (id: number) => {
+      const todoTarget = todos.find((todo) => todo.id === id);
 
-  const hapusTodo = useCallback((id: number) => {
+      if (!todoTarget) return;
+
+      const todoTerbaru = await editStatusTodo("nami", id, !todoTarget.selesai);
+
+      setTodos((daftarLama) =>
+        daftarLama.map((todo) => (todo.id === id ? { ...todo, ...todoTerbaru } : todo)),
+      );
+    },
+    [todos],
+  );
+
+  const editTodo = useCallback(
+    async (id: number, teks: string) => {
+      const todoTarget = todos.find((todo) => todo.id === id);
+
+      if (!todoTarget) return;
+
+      const todoTerbaru = await editTodoApi("nami", id, {
+        teks,
+        selesai: todoTarget.selesai,
+      });
+
+      setTodos((daftarLama) =>
+        daftarLama.map((todo) => (todo.id === id ? { ...todo, ...todoTerbaru } : todo)),
+      );
+    },
+    [todos],
+  );
+
+  const hapusTodo = useCallback(async (id: number) => {
+    await deleteTodoApi("nami", id);
+
     setTodos((daftarLama) => daftarLama.filter((todo) => todo.id !== id));
   }, []);
 
@@ -83,9 +119,10 @@ export function TodoProvider({ children }: { children: ReactNode }) {
       error,
       tambahTodo,
       ubahSelesai,
+      editTodo,
       hapusTodo,
     }),
-    [todos, sedangMemuat, error, tambahTodo, ubahSelesai, hapusTodo],
+    [todos, sedangMemuat, error, tambahTodo, ubahSelesai, editTodo, hapusTodo],
   );
 
   return <TodoContext.Provider value={value}>{children}</TodoContext.Provider>;

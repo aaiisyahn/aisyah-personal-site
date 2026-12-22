@@ -11,6 +11,7 @@ export default function TodoApp() {
   const jumlahBelumSelesai = useMemo(() => todos.filter((todo) => !todo.selesai).length, [todos]);
 
   const jumlahSelesai = useMemo(() => todos.filter((todo) => todo.selesai).length, [todos]);
+
   if (sedangMemuat) {
     return (
       <p className="py-10 text-center text-sm text-[#827477]">Memuat daftar tugas dari server...</p>
@@ -22,6 +23,7 @@ export default function TodoApp() {
       <p className="py-10 text-center text-sm text-red-600">Gagal memuat daftar tugas: {error}</p>
     );
   }
+
   return (
     <section className="space-y-5">
       <div className="grid grid-cols-2 gap-3">
@@ -39,7 +41,9 @@ export default function TodoApp() {
       <div className="rounded-2xl border border-[#F0DFE2] bg-white p-4 shadow-sm sm:p-5">
         <div className="mb-4">
           <h2 className="text-base font-semibold text-[#493B3E]">Add new task</h2>
-          <p className="mt-1 text-xs text-[#827477]">Dont forget to set your task priority.</p>
+          <p className="mt-1 text-xs text-[#827477]">
+            Don&apos;t forget to set your task priority.
+          </p>
         </div>
 
         <TodoForm saatTambah={tambahTodo} />
